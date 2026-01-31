@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Monitoreo IRIC-81 - Simulador</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+        
+        h1 {
+            color: #4fc3f7;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+        }
+        
+        .subtitle {
+            color: #b0b0b0;
+            font-size: 1.2rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #333;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            color: #bb86fc;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            font-size: 1.8rem;
+            color: #4fc3f7;
+        }
+        
+        .metric-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            color: #ffffff;
+        }
+        
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .cpu-progress {
+            background: linear-gradient(90deg, #00c853, #64dd17);
+        }
+        
+        .ram-progress {
+            background: linear-gradient(90deg, #2979ff, #00b0ff);
+        }
+        
+        .temp-progress {
+            background: linear-gradient(90deg, #ff6d00, #ff3d00);
+        }
+        
+        .storage-progress {
+            background: linear-gradient(90deg, #aa00ff, #e040fb);
+        }
+        
+        .details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+        
+        .temperature-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .control-panel {
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+        }
+        
+        .control-panel h2 {
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bb86fc;
+            font-weight: 500;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex-grow: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .process-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            background: #00c853;
+            color: #000;
+        }
+        
+        .critical {
+            background: #ff3d00;
+            color: white;
+        }
+        
+        .warning {
+            background: #ff9100;
+            color: black;
+        }
+        
+        .network-activity {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .network-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #444;
+        }
+        
+        .network-label {
+            color: #b0b0b0;
+        }
+        
+        .network-value {
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .online {
+            background: #00e676;
+            box-shadow: 0 0 8px #00e676;
+        }
+        
+        .offline {
+            background: #ff1744;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: #4fc3f7;
+            color: #000;
+        }
+        
+        .btn-primary:hover {
+            background: #29b6f6;
+            box-shadow: 0 0 12px rgba(79, 195, 247, 0.5);
+        }
+        
+        .btn-secondary {
+            background: #bb86fc;
+            color: #000;
+        }
+        
+        .btn-secondary:hover {
+            background: #9c64ff;
+            box-shadow: 0 0 12px rgba(187, 134, 252, 0.5);
+        }
+        
+        .btn-danger {
+            background: #ff3d00;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dd2c00;
+            box-shadow: 0 0 12px rgba(255, 61, 0, 0.5);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-desktop"></i> Sistema de Monitoreo IRIC-81</h1>
+            <p class="subtitle">Simulador de métricas del sistema en tiempo real</p>
+        </header>
+        
+        <div class="dashboard">
+            <!-- CPU Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">CPU - PROCESADOR</h2>
+                    <div class="card-icon"><i class="fas fa-microchip"></i></div>
+                </div>
+                <div class="metric-value" id="cpu-value">0%</div>
+                <div class="progress-container">
+                    <div class="progress-bar cpu-progress" id="cpu-progress" style="width: 0%"></div>
+                </div>
+                <div class="details">
+                    <div>Usuario: <span id="cpu-user">0%</span></div>
+                    <div>Núcleo 1: <span id="cpu-core1">0%</span></div>
+                    <div>Núcleo 2: <span id="cpu-core2">0%</span></div>
+                </div>
+            </div>
+            
+            <!-- RAM Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Memoria RAM - ALMACENAMIENTO</h2>
+                    <div class="card-icon"><i class="fas fa-memory"></i></div>
+                </div>
+                <div class="metric-value" id="ram-value">0%</div>
+                <div class="progress-container">
+                    <div class="progress-bar ram-progress" id="ram-progress" style="width: 0%"></div>
+                </div>
+                <div class="details">
+                    <div>Usado: <span id="ram-used">0 GB</span></div>
+                    <div>Total: <span id="ram-total">16 GB</span></div>
+                </div>
+            </div>
+            
+            <!-- Temperatura Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Temperatura - SENSOR</h2>
+                    <div class="card-icon"><i class="fas fa-thermometer-half"></i></div>
+                </div>
+                <div class="metric-value" id="temp-value">0°C</div>
+                <div class="progress-container">
+                    <div class="progress-bar temp-progress" id="temp-progress" style="width: 0%"></div>
+                </div>
+                <div class="temperature-indicator">
+                    <div>0°C</div>
+                    <div>50°C</div>
+                    <div>100°C</div>
+                </div>
+            </div>
+            
+            <!-- Almacenamiento Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Almacenamiento - DISCO</h2>
+                    <div class="card-icon"><i class="fas fa-hdd"></i></div>
+                </div>
+                <div class="metric-value" id="storage-value">0%</div>
+                <div class="progress-container">
+                    <div class="progress-bar storage-progress" id="storage-progress" style="width: 0%"></div>
+                </div>
+                <div class="details">
+                    <div>Usado: <span id="storage-used">0 GB</span></div>
+                    <div>Total: <span id="storage-total">1 TB</span></div>
+                </div>
+                <div id="storage-status">Almacenamiento está en uso.</div>
+            </div>
+            
+            <!-- Red Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Red - COMUNICACIÓN</h2>
+                    <div class="card-icon"><i class="fas fa-network-wired"></i></div>
+                </div>
+                <div class="network-activity">
+                    <div class="network-item">
+                        <span class="network-label">Estado:</span>
+                        <span class="network-value">
+                            <span class="status-indicator online" id="network-status"></span>
+                            <span id="network-status-text">Conectado</span>
+                        </span>
+                    </div>
+                    <div class="network-item">
+                        <span class="network-label">Subida:</span>
+                        <span class="network-value" id="network-upload">0 KB/s</span>
+                    </div>
+                    <div class="network-item">
+                        <span class="network-label">Bajada:</span>
+                        <span class="network-value" id="network-download">0 KB/s</span>
+                    </div>
+                    <div class="network-item">
+                        <span class="network-label">Latencia:</span>
+                        <span class="network-value" id="network-latency">0 ms</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Procesos Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Procesos - EJECUCIÓN</h2>
+                    <div class="card-icon"><i class="fas fa-tasks"></i></div>
+                </div>
+                <div class="metric-value" id="process-count">0</div>
+                <div class="details">Procesos activos</div>
+                <div style="margin-top: 20px;">
+                    <div class="process-status" id="process-status">Normal</div>
+                </div>
+                <div class="details" style="margin-top: 15px;">
+                    <div>Activos: <span id="active-processes">0</span></div>
+                    <div>En espera: <span id="waiting-processes">0</span></div>
+                    <div>Detenidos: <span id="stopped-processes">0</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2><i class="fas fa-sliders-h"></i> Panel de Control - Ajustar Métricas</h2>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="cpu-slider">Uso de CPU (%): <span id="cpu-slider-value">0</span>%</label>
+                    <div class="slider-container">
+                        <input type="range" id="cpu-slider" min="0" max="100" value="0" class="slider">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="ram-slider">Uso de RAM (%): <span id="ram-slider-value">0</span>%</label>
+                    <div class="slider-container">
+                        <input type="range" id="ram-slider" min="0" max="100" value="0" class="slider">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="temp-slider">Temperatura (°C): <span id="temp-slider-value">0</span>°C</label>
+                    <div class="slider-container">
+                        <input type="range" id="temp-slider" min="0" max="100" value="0" class="slider">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="storage-slider">Almacenamiento (%): <span id="storage-slider-value">0</span>%</label>
+                    <div class="slider-container">
+                        <input type="range" id="storage-slider" min="0" max="100" value="0" class="slider">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="process-slider">Carga de Procesos: <span id="process-slider-value">Normal</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="process-slider" min="0" max="2" value="0" class="slider" step="1">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="network-slider">Actividad de Red: <span id="network-slider-value">Baja</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="network-slider" min="0" max="2" value="0" class="slider" step="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" id="random-btn">
+                    <i class="fas fa-random"></i> Valores Aleatorios
+                </button>
+                <button class="btn-secondary" id="normal-btn">
+                    <i class="fas fa-check-circle"></i> Carga Normal
+                </button>
+                <button class="btn-danger" id="critical-btn">
+                    <i class="fas fa-exclamation-triangle"></i> Carga Crítica
+                </button>
+                <button class="btn-secondary" id="reset-btn">
+                    <i class="fas fa-redo"></i> Reiniciar
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simulador IRIC-81 | Sistema de Monitoreo Interactivo | Los valores mostrados son simulados</p>
+            <p>Estado del sistema: <span id="system-status" style="color: #00e676;">OPERACIONAL</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const cpuSlider = document.getElementById('cpu-slider');
+        const ramSlider = document.getElementById('ram-slider');
+        const tempSlider = document.getElementById('temp-slider');
+        const storageSlider = document.getElementById('storage-slider');
+        const processSlider = document.getElementById('process-slider');
+        const networkSlider = document.getElementById('network-slider');
+        
+        const cpuValue = document.getElementById('cpu-value');
+        const cpuProgress = document.getElementById('cpu-progress');
+        const cpuUser = document.getElementById('cpu-user');
+        const cpuCore1 = document.getElementById('cpu-core1');
+        const cpuCore2 = document.getElementById('cpu-core2');
+        
+        const ramValue = document.getElementById('ram-value');
+        const ramProgress = document.getElementById('ram-progress');
+        const ramUsed = document.getElementById('ram-used');
+        const ramTotal = document.getElementById('ram-total');
+        
+        const tempValue = document.getElementById('temp-value');
+        const tempProgress = document.getElementById('temp-progress');
+        
+        const storageValue = document.getElementById('storage-value');
+        const storageProgress = document.getElementById('storage-progress');
+        const storageUsed = document.getElementById('storage-used');
+        const storageTotal = document.getElementById('storage-total');
+        const storageStatus = document.getElementById('storage-status');
+        
+        const processStatus = document.getElementById('process-status');
+        const processCount = document.getElementById('process-count');
+        const activeProcesses = document.getElementById('active-processes');
+        const waitingProcesses = document.getElementById('waiting-processes');
+        const stoppedProcesses = document.getElementById('stopped-processes');
+        
+        const networkStatus = document.getElementById('network-status');
+        const networkStatusText = document.getElementById('network-status-text');
+        const networkUpload = document.getElementById('network-upload');
+        const networkDownload = document.getElementById('network-download');
+        const networkLatency = document.getElementById('network-latency');
+        
+        const cpuSliderValue = document.getElementById('cpu-slider-value');
+        const ramSliderValue = document.getElementById('ram-slider-value');
+        const tempSliderValue = document.getElementById('temp-slider-value');
+        const storageSliderValue = document.getElementById('storage-slider-value');
+        const processSliderValue = document.getElementById('process-slider-value');
+        const networkSliderValue = document.getElementById('network-slider-value');
+        
+        const systemStatus = document.getElementById('system-status');
+        
+        // Botones
+        const randomBtn = document.getElementById('random-btn');
+        const normalBtn = document.getElementById('normal-btn');
+        const criticalBtn = document.getElementById('critical-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Variables del sistema
+        let networkInterval;
+        let lastNetworkUpdate = Date.now();
+        
+        // Inicializar valores
+        function initSystem() {
+            updateCPU(0);
+            updateRAM(0);
+            updateTemperature(0);
+            updateStorage(0);
+            updateProcesses(0);
+            updateNetwork(0);
+        }
+        
+        // Actualizar CPU
+        function updateCPU(value) {
+            // Actualizar elementos visuales
+            cpuValue.textContent = `${value}%`;
+            cpuProgress.style.width = `${value}%`;
+            cpuSlider.value = value;
+            cpuSliderValue.textContent = value;
+            
+            // Calcular valores para usuario y núcleos
+            const userValue = Math.min(value + Math.floor(Math.random() * 10) - 5, 100);
+            const core1Value = Math.min(value + Math.floor(Math.random() * 15) - 10, 100);
+            const core2Value = Math.min(value + Math.floor(Math.random() * 15) - 10, 100);
+            
+            cpuUser.textContent = `${userValue}%`;
+            cpuCore1.textContent = `${Math.max(core1Value, 0)}%`;
+            cpuCore2.textContent = `${Math.max(core2Value, 0)}%`;
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar RAM
+        function updateRAM(value) {
+            // Calcular GB usados (total: 16 GB)
+            const totalGB = 16;
+            const usedGB = (value / 100) * totalGB;
+            
+            // Actualizar elementos visuales
+            ramValue.textContent = `${value}%`;
+            ramProgress.style.width = `${value}%`;
+            ramSlider.value = value;
+            ramSliderValue.textContent = value;
+            
+            ramUsed.textContent = `${usedGB.toFixed(1)} GB`;
+            ramTotal.textContent = `${totalGB} GB`;
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar temperatura
+        function updateTemperature(value) {
+            // Actualizar elementos visuales
+            tempValue.textContent = `${value}°C`;
+            tempProgress.style.width = `${value}%`;
+            tempSlider.value = value;
+            tempSliderValue.textContent = value;
+            
+            // Cambiar color según temperatura
+            if (value > 80) {
+                tempProgress.style.background = "linear-gradient(90deg, #ff3d00, #d50000)";
+            } else if (value > 60) {
+                tempProgress.style.background = "linear-gradient(90deg, #ff9100, #ff3d00)";
+            } else {
+                tempProgress.style.background = "linear-gradient(90deg, #ff6d00, #ff3d00)";
+            }
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar almacenamiento
+        function updateStorage(value) {
+            // Calcular GB usados (total: 1 TB = 1024 GB)
+            const totalGB = 1024;
+            const usedGB = (value / 100) * totalGB;
+            
+            // Actualizar elementos visuales
+            storageValue.textContent = `${value}%`;
+            storageProgress.style.width = `${value}%`;
+            storageSlider.value = value;
+            storageSliderValue.textContent = value;
+            
+            storageUsed.textContent = `${usedGB.toFixed(1)} GB`;
+            storageTotal.textContent = `${totalGB} GB`;
+            
+            // Actualizar mensaje de estado
+            if (value > 90) {
+                storageStatus.textContent = "Almacenamiento crítico!";
+                storageStatus.style.color = "#ff3d00";
+            } else if (value > 70) {
+                storageStatus.textContent = "Almacenamiento casi lleno";
+                storageStatus.style.color = "#ff9100";
+            } else {
+                storageStatus.textContent = "Almacenamiento en uso";
+                storageStatus.style.color = "#b0b0b0";
+            }
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar procesos
+        function updateProcesses(value) {
+            let statusText, statusClass, totalProcesses, active, waiting, stopped;
+            
+            // Configurar según el nivel (0=Normal, 1=Alto, 2=Crítico)
+            switch(parseInt(value)) {
+                case 0: // Normal
+                    statusText = "Normal";
+                    statusClass = "";
+                    totalProcesses = 45 + Math.floor(Math.random() * 20);
+                    active = Math.floor(totalProcesses * 0.7);
+                    waiting = Math.floor(totalProcesses * 0.2);
+                    stopped = totalProcesses - active - waiting;
+                    processSliderValue.textContent = "Normal";
+                    break;
+                    
+                case 1: // Alto
+                    statusText = "Alto";
+                    statusClass = "warning";
+                    totalProcesses = 85 + Math.floor(Math.random() * 30);
+                    active = Math.floor(totalProcesses * 0.85);
+                    waiting = Math.floor(totalProcesses * 0.1);
+                    stopped = totalProcesses - active - waiting;
+                    processSliderValue.textContent = "Alto";
+                    break;
+                    
+                case 2: // Crítico
+                    statusText = "Crítico";
+                    statusClass = "critical";
+                    totalProcesses = 130 + Math.floor(Math.random() * 40);
+                    active = Math.floor(totalProcesses * 0.9);
+                    waiting = Math.floor(totalProcesses * 0.05);
+                    stopped = totalProcesses - active - waiting;
+                    processSliderValue.textContent = "Crítico";
+                    break;
+            }
+            
+            // Actualizar elementos visuales
+            processStatus.textContent = statusText;
+            processStatus.className = `process-status ${statusClass}`;
+            processCount.textContent = totalProcesses;
+            activeProcesses.textContent = active;
+            waitingProcesses.textContent = waiting;
+            stoppedProcesses.textContent = stopped;
+            processSlider.value = value;
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar red
+        function updateNetwork(value) {
+            let activityLevel, uploadSpeed, downloadSpeed, latency;
+            
+            // Configurar según el nivel (0=Baja, 1=Media, 2=Alta)
+            switch(parseInt(value)) {
+                case 0: // Baja
+                    activityLevel = "Baja";
+                    uploadSpeed = 50 + Math.floor(Math.random() * 100);
+                    downloadSpeed = 200 + Math.floor(Math.random() * 300);
+                    latency = 20 + Math.floor(Math.random() * 30);
+                    networkSliderValue.textContent = "Baja";
+                    break;
+                    
+                case 1: // Media
+                    activityLevel = "Media";
+                    uploadSpeed = 300 + Math.floor(Math.random() * 400);
+                    downloadSpeed = 800 + Math.floor(Math.random() * 700);
+                    latency = 40 + Math.floor(Math.random() * 50);
+                    networkSliderValue.textContent = "Media";
+                    break;
+                    
+                case 2: // Alta
+                    activityLevel = "Alta";
+                    uploadSpeed = 1000 + Math.floor(Math.random() * 1500);
+                    downloadSpeed = 2000 + Math.floor(Math.random() * 3000);
+                    latency = 80 + Math.floor(Math.random() * 100);
+                    networkSliderValue.textContent = "Alta";
+                    break;
+            }
+            
+            // Actualizar elementos visuales
+            networkUpload.textContent = `${uploadSpeed} KB/s`;
+            networkDownload.textContent = `${downloadSpeed} KB/s`;
+            networkLatency.textContent = `${latency} ms`;
+            networkSlider.value = value;
+            
+            // Simular cambios en la actividad de red
+            clearInterval(networkInterval);
+            networkInterval = setInterval(() => {
+                const now = Date.now();
+                const timeDiff = now - lastNetworkUpdate;
+                
+                // Actualizar valores con pequeñas variaciones
+                const currentUpload = parseInt(networkUpload.textContent);
+                const currentDownload = parseInt(networkDownload.textContent);
+                const currentLatency = parseInt(networkLatency.textContent);
+                
+                // Pequeñas variaciones aleatorias
+                const uploadChange = Math.floor(Math.random() * 20) - 10;
+                const downloadChange = Math.floor(Math.random() * 30) - 15;
+                const latencyChange = Math.floor(Math.random() * 10) - 5;
+                
+                // Actualizar valores manteniéndolos dentro de rangos razonables
+                const newUpload = Math.max(10, currentUpload + uploadChange);
+                const newDownload = Math.max(50, currentDownload + downloadChange);
+                const newLatency = Math.max(5, currentLatency + latencyChange);
+                
+                networkUpload.textContent = `${newUpload} KB/s`;
+                networkDownload.textContent = `${newDownload} KB/s`;
+                networkLatency.textContent = `${newLatency} ms`;
+                
+                lastNetworkUpdate = now;
+            }, 2000);
+            
+            updateSystemStatus();
+        }
+        
+        // Actualizar estado del sistema general
+        function updateSystemStatus() {
+            const cpu = parseInt(cpuSlider.value);
+            const ram = parseInt(ramSlider.value);
+            const temp = parseInt(tempSlider.value);
+            const storage = parseInt(storageSlider.value);
+            const processes = parseInt(processSlider.value);
+            
+            // Determinar estado general del sistema
+            let status = "OPERACIONAL";
+            let color = "#00e676";
+            
+            // Verificar condiciones críticas
+            if (cpu > 90 || ram > 90 || temp > 90 || storage > 95 || processes === 2) {
+                status = "CRÍTICO";
+                color = "#ff3d00";
+            } else if (cpu > 70 || ram > 75 || temp > 75 || storage > 80 || processes === 1) {
+                status = "ADVERTENCIA";
+                color = "#ff9100";
+            }
+            
+            systemStatus.textContent = status;
+            systemStatus.style.color = color;
+        }
+        
+        // Generar valores aleatorios
+        function randomValues() {
+            updateCPU(Math.floor(Math.random() * 100));
+            updateRAM(Math.floor(Math.random() * 100));
+            updateTemperature(Math.floor(Math.random() * 100));
+            updateStorage(Math.floor(Math.random() * 100));
+            updateProcesses(Math.floor(Math.random() * 3));
+            updateNetwork(Math.floor(Math.random() * 3));
+        }
+        
+        // Configurar valores normales
+        function normalValues() {
+            updateCPU(15 + Math.floor(Math.random() * 20));
+            updateRAM(30 + Math.floor(Math.random() * 20));
+            updateTemperature(45 + Math.floor(Math.random() * 15));
+            updateStorage(35 + Math.floor(Math.random() * 20));
+            updateProcesses(0);
+            updateNetwork(0);
+        }
+        
+        // Configurar valores críticos
+        function criticalValues() {
+            updateCPU(85 + Math.floor(Math.random() * 15));
+            updateRAM(90 + Math.floor(Math.random() * 10));
+            updateTemperature(85 + Math.floor(Math.random() * 15));
+            updateStorage(90 + Math.floor(Math.random() * 10));
+            updateProcesses(2);
+            updateNetwork(2);
+        }
+        
+        // Reiniciar valores
+        function resetValues() {
+            updateCPU(0);
+            updateRAM(0);
+            updateTemperature(0);
+            updateStorage(0);
+            updateProcesses(0);
+            updateNetwork(0);
+        }
+        
+        // Event Listeners para sliders
+        cpuSlider.addEventListener('input', function() {
+            updateCPU(parseInt(this.value));
+        });
+        
+        ramSlider.addEventListener('input', function() {
+            updateRAM(parseInt(this.value));
+        });
+        
+        tempSlider.addEventListener('input', function() {
+            updateTemperature(parseInt(this.value));
+        });
+        
+        storageSlider.addEventListener('input', function() {
+            updateStorage(parseInt(this.value));
+        });
+        
+        processSlider.addEventListener('input', function() {
+            updateProcesses(parseInt(this.value));
+        });
+        
+        networkSlider.addEventListener('input', function() {
+            updateNetwork(parseInt(this.value));
+        });
+        
+        // Event Listeners para botones
+        randomBtn.addEventListener('click', randomValues);
+        normalBtn.addEventListener('click', normalValues);
+        criticalBtn.addEventListener('click', criticalValues);
+        resetBtn.addEventListener('click', resetValues);
+        
+        // Inicializar el sistema
+        window.addEventListener('DOMContentLoaded', function() {
+            initSystem();
+            // Iniciar con valores normales
+            setTimeout(normalValues, 500);
+        });
+    </script>
+</body>
+</html>
